@@ -98,7 +98,7 @@ A single model answer can also be pasted by hand. The learner picks its task and
 
 1. The Result replaces the two boxes when the attempt finishes. An attempt with no word typed is neither shown nor saved.
 2. It shows WPM, accuracy, time and words typed, and compares the accuracy with the last attempt and the best one on the same answer.
-3. It lists the mistakes: a count for each kind (spelling, capital letters, punctuation) and a table of each wrong word, what was typed and its kind.
+3. It lists the mistakes: a count for each kind (spelling, capital letters, punctuation) and a table of each wrong word, what was typed and its kind. **Copy mistakes** copies them as text for the learner's AI chat.
 4. It lists the answer's vocabulary, and marks each phrase that had a mistake inside it.
 5. The learner can **Try again**, start the next answer of the daily order (Day 1 Task 1, Day 1 Task 2, Day 2 Task 1 ...) or choose another answer from the Library. After a sample answer, the Result also suggests getting answers from AI.
 
@@ -230,6 +230,7 @@ Each requirement has an ID made of its area and a number, such as `FR-TYPE-03`. 
 | FR-RESULT-09 | **Try again** has the focus, so Enter starts the same answer again.                                                                                                                                                            |
 | FR-RESULT-10 | When the answer has a next one in the daily order, **Start Day 3 · Task 2** (its title) loads it. **Choose another answer** opens the Library.                                                                                 |
 | FR-RESULT-11 | After a sample answer, the Result suggests getting a new Task 1 and Task 2 every day, with **Get answers from AI**.                                                                                                            |
+| FR-RESULT-12 | When there are mistakes, **Copy mistakes** copies them as plain text, one numbered line for each: the correct word, what was typed and its kind. It says "Mistakes copied", or that they couldn't be copied.                   |
 
 ### 6.8 Settings (SETTINGS)
 
@@ -489,23 +490,22 @@ Each case is specified in the requirement named after it.
 
 Ideas for later versions. None of them is built yet, and they are in no order. Each one becomes requirements in section 6 when it is planned.
 
-| Idea                   | What it does                                                                           | Note                                                                                                                            |
-| ---------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `/progress` page       | accuracy and WPM over time, words often wrong, which kind of mistake is most common    |                                                                                                                                 |
-| Drills on weak words   | short practice with only the words or sentences that were wrong                        |                                                                                                                                 |
-| Memory mode            | the model answer hidden; write it from memory, then compare                            |                                                                                                                                 |
-| Hint mode              | only the first letter of each word is shown                                            |                                                                                                                                 |
-| Dictation mode         | the text hidden; type only from listening                                              |                                                                                                                                 |
-| Sentence mode sound    | read the whole sentence when a new one starts; with Dictation mode                     |                                                                                                                                 |
-| Spoken punctuation     | say "comma", "full stop"; with Dictation mode                                          |                                                                                                                                 |
-| Fixing an earlier word | an option in Settings, off by default                                                  | Changes FR-TYPE-06, where Backspace never goes back into an earlier word.                                                       |
-| AI feedback            | copy a summary of mistakes from the Result to paste into the learner's AI for feedback |                                                                                                                                 |
-| `/library` page        | search, Task filter, how often practised, best accuracy, once there are many answers   |                                                                                                                                 |
-| `/practice/[id]`       | a direct link to one answer                                                            |                                                                                                                                 |
-| Cloud voices           | more natural speech; needs an API key and has a cost                                   | Sends each word to a voice service, against the non-goal of sending the learner's text to a server; it could only be an opt-in. |
-| Login and cloud sync   | the same data on several devices; needs a server                                       | Changes NFR-PRIVACY-01 (no account, no server).                                                                                 |
-| Export and import      | back up the Library and attempts to a JSON file                                        |                                                                                                                                 |
-| Support link           | a donation link in About                                                               |                                                                                                                                 |
+| Idea                   | What it does                                                                         | Note                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `/progress` page       | accuracy and WPM over time, words often wrong, which kind of mistake is most common  |                                                                                                                                 |
+| Drills on weak words   | short practice with only the words or sentences that were wrong                      |                                                                                                                                 |
+| Memory mode            | the model answer hidden; write it from memory, then compare                          |                                                                                                                                 |
+| Hint mode              | only the first letter of each word is shown                                          |                                                                                                                                 |
+| Dictation mode         | the text hidden; type only from listening                                            |                                                                                                                                 |
+| Sentence mode sound    | read the whole sentence when a new one starts; with Dictation mode                   |                                                                                                                                 |
+| Spoken punctuation     | say "comma", "full stop"; with Dictation mode                                        |                                                                                                                                 |
+| Fixing an earlier word | an option in Settings, off by default                                                | Changes FR-TYPE-06, where Backspace never goes back into an earlier word.                                                       |
+| `/library` page        | search, Task filter, how often practised, best accuracy, once there are many answers |                                                                                                                                 |
+| `/practice/[id]`       | a direct link to one answer                                                          |                                                                                                                                 |
+| Cloud voices           | more natural speech; needs an API key and has a cost                                 | Sends each word to a voice service, against the non-goal of sending the learner's text to a server; it could only be an opt-in. |
+| Login and cloud sync   | the same data on several devices; needs a server                                     | Changes NFR-PRIVACY-01 (no account, no server).                                                                                 |
+| Export and import      | back up the Library and attempts to a JSON file                                      |                                                                                                                                 |
+| Support link           | a donation link in About                                                             |                                                                                                                                 |
 
 ## Appendix A: The AI prompt
 
