@@ -1,9 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ResultView } from "@/components/ResultView";
 import type { Attempt } from "@/lib/types";
+
+vi.mock("sonner", () => ({ toast: vi.fn() }));
 
 const ATTEMPT: Attempt = {
   id: "t1",
@@ -42,6 +45,7 @@ const renderResult = (props: Partial<Parameters<typeof ResultView>[0]> = {}) =>
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
 });
 
 describe("ResultView", () => {
@@ -172,5 +176,52 @@ describe("ResultView: personal best", () => {
     renderResult({ previousAccuracy: null, bestAccuracy: null });
 
     expect(screen.queryByText(/best/)).toBeNull();
+  });
+});
+
+describe("ResultView: copy mistakes", () => {
+  it("offers Copy mistakes when there are mistakes", () => {
+    renderResult();
+
+    expect(screen.getByRole("button", { name: "Copy mistakes" })).toBeDefined();
+  });
+
+  it("copies one numbered line for each mistake, in order, and says so", async () => {
+    const user = userEvent.setup();
+    renderResult({
+      attempt: {
+        ...ATTEMPT,
+        errors: [
+          { index: 3, expected: "Canada", typed: "canada", kind: "case" },
+          { index: 7, expected: "countries,", typed: "contries", kind: "spelling" },
+        ],
+      },
+    });
+    await user.click(screen.getByRole("button", { name: "Copy mistakes" }));
+
+    expect(await navigator.clipboard.readText()).toBe(
+      [
+        "Mistakes in my copywork typing (2):",
+        "1. Correct: Canada | You typed: canada | Kind: Capital letters",
+        "2. Correct: countries, | You typed: contries | Kind: Spelling",
+      ].join("\n"),
+    );
+    expect(toast).toHaveBeenCalledWith("Mistakes copied");
+  });
+
+  it("says so when the browser refuses the clipboard", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    renderResult();
+    await user.click(screen.getByRole("button", { name: "Copy mistakes" }));
+
+    expect(toast).toHaveBeenCalledWith("The mistakes couldn't be copied.");
+    expect(toast).not.toHaveBeenCalledWith("Mistakes copied");
+  });
+
+  it("has no Copy mistakes button when there are no mistakes", () => {
+    renderResult({ attempt: { ...ATTEMPT, errors: [] } });
+
+    expect(screen.queryByRole("button", { name: "Copy mistakes" })).toBeNull();
   });
 });

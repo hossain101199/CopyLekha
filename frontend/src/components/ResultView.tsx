@@ -1,4 +1,5 @@
-import { ArrowRight, Library, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, Copy, Library, RotateCcw, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { formatDuration } from "@/lib/stats";
@@ -82,11 +83,43 @@ const BestLine = ({
   );
 };
 
+// The mistakes as plain text, one numbered line for each, to paste into an AI chat.
+const formatMistakes = (errors: Attempt["errors"]): string =>
+  [
+    `Mistakes in my copywork typing (${errors.length}):`,
+    ...errors.map(
+      (error, position) =>
+        `${position + 1}. Correct: ${error.expected} | You typed: ${error.typed} | Kind: ${KIND_LABEL[error.kind]}`,
+    ),
+  ].join("\n");
+
+const CopyMistakesButton = ({ errors }: { errors: Attempt["errors"] }) => {
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(formatMistakes(errors));
+      toast("Mistakes copied");
+    } catch {
+      // The browser refused the clipboard. There is no text field to select, so say so.
+      toast("The mistakes couldn't be copied.");
+    }
+  };
+
+  return (
+    <Button variant="outline" size="sm" onClick={handleCopy}>
+      <Copy aria-hidden="true" />
+      Copy mistakes
+    </Button>
+  );
+};
+
 const Mistakes = ({ errors }: { errors: Attempt["errors"] }) => (
   <section aria-labelledby="mistakes-heading" className="flex flex-col gap-3">
-    <h3 id="mistakes-heading" className="text-lg font-semibold">
-      Mistakes
-    </h3>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 id="mistakes-heading" className="text-lg font-semibold">
+        Mistakes
+      </h3>
+      {errors.length > 0 && <CopyMistakesButton errors={errors} />}
+    </div>
 
     <ul className="flex flex-wrap gap-x-6 gap-y-1">
       {ERROR_KINDS.map((kind) => (
